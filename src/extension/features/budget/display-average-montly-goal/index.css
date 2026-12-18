@@ -21,3 +21,20 @@
 .tk-average-monthly-goals .extra-bottom-space {
   margin-bottom: 1rem;
 }
+
+.tk-average-monthly-goals .tk-goal-diagnostics {
+  display: grid;
+  gap: 0.65rem;
+  padding: 1rem;
+  overflow-wrap: anywhere;
+}
+.tk-goal-diagnostics code {
+  white-space: normal;
+  font-size: 0.9em;
+}
+.tk-goal-diagnostics button {
+  justify-self: start;
+  text-decoration: underline;
+  color: inherit;
+  cursor: pointer;
+}
