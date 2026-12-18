@@ -56,3 +56,35 @@
   color: inherit;
   cursor: pointer;
 }
+
+.tk-average-monthly-goals .tk-slack-breakdown > .tk-slack-editor {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.4rem;
+}
+.tk-slack-editor input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 0.35rem;
+  padding: 0.35rem;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 0.3rem;
+  font: inherit;
+}
+.tk-slack-breakdown button {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.tk-slack-breakdown button + button {
+  margin-left: 0.6rem;
+}
+.tk-slack-breakdown button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

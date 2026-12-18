@@ -1,5 +1,6 @@
 import classNames from 'classnames';
 import * as React from 'react';
+import { IncomeSettings } from './IncomeSettings';
 import { settingsBySection } from './utils';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -361,6 +362,7 @@ function Setting({ config }: { config: FeatureSettingConfig }) {
             {config.description}
           </ReactMarkdown>
         </div>
+        {config.name === 'DisplayAverageMonthlyGoals' && featureEnabled && <IncomeSettings />}
         {config.type === 'select' && (
           <RadioGroup
             className={classNames('setting__options', {

@@ -62,7 +62,7 @@ Change navigation button title from "Plan" back to "Budget"</details>
 <details><summary>Budget (Click to Expand/Collapse)</summary>
 
 ## Add Average Monthly Goals
-TODO: UPDATE! Add a 'Average Monthly Goals' section to the budget inspector, which displays the average amount of monthly funding goals. This is a key number when planning with a regular income
+Show Average Monthly Slack before and after refilling buffers. Save your monthly income here for this browser. Click Total Income on the card to try a temporary amount.
 
 ## Add Category Filter
 Add a textbox to the budget page allowing you to filter categories.

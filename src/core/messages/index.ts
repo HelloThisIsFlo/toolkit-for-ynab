@@ -8,6 +8,7 @@ type ToolkitMessageEnvelope<TPayload> = TPayload & {
 };
 
 export enum InboundMessageType {
+  SlackIncome = 'tk-slack-income',
   Bootstrap = 'tk-bootstrap',
   SettingChanged = 'tk-setting-changed',
 }
@@ -17,7 +18,7 @@ export type BootstrapMessage = MessageEvent<
     type: InboundMessageType.Bootstrap;
     ynabToolKit: Pick<
       YNABToolkitObject,
-      'assets' | 'environment' | 'extensionId' | 'name' | 'options' | 'version'
+      'slackIncome' | 'assets' | 'environment' | 'extensionId' | 'name' | 'options' | 'version'
     >;
   }>
 >;
@@ -32,7 +33,10 @@ export type SettingChangedMessage = MessageEvent<
   }>
 >;
 
-export type InboundMessage = BootstrapMessage | SettingChangedMessage;
+type SlackIncomeMessage = MessageEvent<
+  ToolkitMessageEnvelope<{ type: InboundMessageType.SlackIncome; total: number | null }>
+>;
+export type InboundMessage = BootstrapMessage | SettingChangedMessage | SlackIncomeMessage;
 
 export enum OutboundMessageType {
   ToolkitLoaded = 'tk-loaded',

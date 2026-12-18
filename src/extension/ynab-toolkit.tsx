@@ -166,6 +166,11 @@ export class YNABToolkit {
         this._waitForUserSettings();
         break;
       }
+      case InboundMessageType.SlackIncome: {
+        window.ynabToolKit.slackIncome = event.data.total;
+        this.invokeFeature('DisplayAverageMonthlyGoals');
+        break;
+      }
       case InboundMessageType.SettingChanged: {
         const { name, value } = event.data.setting;
         if (name === 'DisableToolkit' && value) {

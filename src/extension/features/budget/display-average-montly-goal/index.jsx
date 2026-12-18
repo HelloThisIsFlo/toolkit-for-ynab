@@ -9,7 +9,8 @@ import { InspectorCard } from './InspectorCard';
 import { FormattedCurrency } from './FormattedCurrency';
 import { getBudgetMonthDisplaySubCategory } from '../utils';
 
-import { HARDCODED_TOTAL_INCOME } from './hardcodedTotalIncome';
+import { validAmount } from 'toolkit/core/common/slack-income';
+import { IncomeRow } from './IncomeRow';
 
 const BreakdownItem = ({ label, children, className = '' }) => {
   return (
@@ -29,6 +30,12 @@ export class DisplayAverageMonthlyGoals extends Feature {
 
   shouldInvoke() {
     return isCurrentRouteBudgetPage();
+  }
+
+  onBudgetChanged() {
+    this.override = null;
+    this.destroy();
+    if (this.shouldInvoke()) this.addAverageMonthlyGoals();
   }
 
   destroy() {
@@ -86,7 +93,17 @@ export class DisplayAverageMonthlyGoals extends Feature {
       console.warn('Average Monthly Goals: DEBT targets are unsupported and excluded.');
       this.warnedAboutDebt = true;
     }
-    this.root.render(this.createInspectorElement(goals, buffers, HARDCODED_TOTAL_INCOME));
+    const saved = window.ynabToolKit.slackIncome;
+    if (!validAmount(saved)) {
+      this.root.render(
+        <section className="card tk-goal-diagnostics">
+          <h2>Average Monthly Slack</h2>
+          <p>Set your income in Toolkit Settings → Budget → Add Average Monthly Goals.</p>
+        </section>,
+      );
+      return;
+    }
+    this.root.render(this.createInspectorElement(goals, buffers, this.override ?? saved));
   }
 
   createInspectorElement(averageMonthlyGoals, totalBuffers, totalIncome) {
@@ -94,14 +111,19 @@ export class DisplayAverageMonthlyGoals extends Feature {
     const slackAfterRefill = normalSlack - totalBuffers;
     return (
       <InspectorCard
-        title="Average Monthly Slack"
+        title={this.override != null ? 'Average Monthly Slack (trial)' : 'Average Monthly Slack'}
         mainAmount={normalSlack}
         className="average-monthly-goals-card"
       >
         <div className="tk-slack-breakdown">
-          <BreakdownItem label="Total Income" className="colorize-currency">
-            <FormattedCurrency amount={totalIncome} />
-          </BreakdownItem>
+          <IncomeRow
+            amount={totalIncome}
+            temporary={this.override != null}
+            onChange={(value) => {
+              this.override = value;
+              this.addAverageMonthlyGoals();
+            }}
+          />
           <BreakdownItem label="Average Monthly Goals" className="colorize-currency">
             <FormattedCurrency amount={-averageMonthlyGoals} />
           </BreakdownItem>

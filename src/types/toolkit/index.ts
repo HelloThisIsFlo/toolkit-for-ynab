@@ -1,6 +1,7 @@
 import type { FeatureSetting } from './features';
 
 export interface YNABToolkitObject {
+  slackIncome?: number | null;
   assets: {
     logo: string;
   };

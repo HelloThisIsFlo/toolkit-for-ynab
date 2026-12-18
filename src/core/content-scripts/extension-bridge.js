@@ -1,3 +1,4 @@
+import { INCOME_KEY, totalIncome } from 'toolkit/core/common/slack-income';
 import { getBrowser } from 'toolkit/core/common/web-extensions';
 import { ToolkitStorage, FEATURE_SETTING_PREFIX } from 'toolkit/core/common/storage';
 import { allToolkitSettings, getUserSettings } from 'toolkit/core/settings';
@@ -31,7 +32,7 @@ function isTrustedToolkitMessage(event) {
   );
 }
 
-function sendToolkitBootstrap(options) {
+function sendToolkitBootstrap(options, slackIncome) {
   const browser = getBrowser();
   const environment = getEnvironment();
   const manifest = browser.runtime.getManifest();
@@ -46,6 +47,7 @@ function sendToolkitBootstrap(options) {
       extensionId: browser.runtime.id,
       name: manifest.name,
       options,
+      slackIncome,
       version: manifest.version,
     },
   });
@@ -97,7 +99,17 @@ function handleFeatureSettingChanged(settingName, newValue) {
 
 async function initializeYNABToolkit() {
   const userSettings = await getUserSettings();
-  sendToolkitBootstrap(userSettings);
+  const saved = await storage.getStorageItem(INCOME_KEY).catch(() => null);
+  sendToolkitBootstrap(
+    userSettings,
+    userSettings.DisplayAverageMonthlyGoals ? totalIncome(saved) : null,
+  );
+}
+
+async function publishIncome() {
+  const enabled = await storage.getFeatureSetting('DisplayAverageMonthlyGoals');
+  const saved = enabled ? await storage.getStorageItem(INCOME_KEY) : null;
+  postToolkitMessage({ type: InboundMessageType.SlackIncome, total: totalIncome(saved) });
 }
 
 async function init() {
@@ -124,6 +136,8 @@ async function init() {
   // wait for the bundle to tell us it's loaded
   window.addEventListener('message', toolkitMessageHandler);
 
+  storage.onStorageItemChanged(INCOME_KEY, publishIncome);
+  storage.onFeatureSettingChanged('DisplayAverageMonthlyGoals', publishIncome);
   allToolkitSettings.forEach(({ name }) => {
     storage.onFeatureSettingChanged(name, handleFeatureSettingChanged);
   });
