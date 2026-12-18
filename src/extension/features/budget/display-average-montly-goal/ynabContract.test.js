@@ -10,44 +10,29 @@ const review = (...rows) =>
       ...rows[id],
     }),
   );
-const date = (month) => ({
-  month,
-  isBefore: (other) => month < other.month,
-  isAfter: (other) => month > other.month,
-  monthsApart: (other) => month - other.month,
-});
 const once = {
   goalType: 'TBD',
-  budgetMonth: date(12),
-  goalStartedOnDate: date(12),
-  goalTargetDate: date(14),
+  budgetMonth: '2026-12-01',
+  subCategory: { __goalCreatedOn: { getUTCTime: () => Date.UTC(2026, 11, 18) } },
+  goalTargetDate: '2027-02-01',
   goalTargetAmount: 600,
 };
 
 test('includes the creation month and last month across years', () => {
   expect(review(once).goals).toBe(200);
-  expect(review({ ...once, budgetMonth: date(14), goalType: 'NEED', goalCadence: 0 }).goals).toBe(
-    200,
-  );
-  expect(review({ ...once, budgetMonth: date(15) }).goals).toBe(0);
-});
-test('shows the missing start field even when the category has a creation date', () => {
-  const result = review({
-    ...once,
-    goalStartedOnDate: undefined,
-    subCategory: { __goalCreatedOn: date(12) },
-  });
-  expect(result.errors.get('goalStartedOnDate missing (expected date)')).toEqual(['Example']);
-  expect(result.goals).toBeUndefined();
+  expect(
+    review({ ...once, budgetMonth: '2027-02-01', goalType: 'NEED', goalCadence: 0 }).goals,
+  ).toBe(200);
+  expect(review({ ...once, budgetMonth: '2027-03-01' }).goals).toBe(0);
 });
 test('collects all failures without producing partial totals', () => {
   const result = review(
-    { ...once, goalStartedOnDate: undefined, isChecked: 1 },
+    { ...once, subCategory: null, isChecked: 1 },
     { goalType: 'NEED', goalCadence: 99 },
   );
   expect(result.goals).toBeUndefined();
   expect(result.errors.size).toBe(4);
-  expect([...result.errors.keys()].join(' ')).toMatch(/goalStartedOnDate/);
+  expect([...result.errors.keys()].join(' ')).toMatch(/goalCreatedOn/);
   expect([...result.errors.keys()].join(' ')).toMatch(/got 99/);
 });
 test('ignores irrelevant fields and reports excluded debt', () => {
@@ -85,4 +70,14 @@ test('handles unavailable or throwing lookups', () => {
     }).errors.size,
   ).toBe(1);
   expect(reviewGoals([], () => null).errors.size).toBe(1);
+});
+
+test('prefers the original start date and accepts public creation dates', () => {
+  expect(review({ ...once, goalStartedOnDate: '2026-11-01' }).goals).toBe(150);
+  expect(review({ ...once, subCategory: { goalCreatedOn: '2026-12-18' } }).goals).toBe(200);
+});
+test('keeps diagnostics when the start date is invalid', () => {
+  const result = review({ ...once, goalCreatedOn: 'bad date' });
+  expect(result.goals).toBeUndefined();
+  expect([...result.errors.keys()].join(' ')).toMatch(/goalCreatedOn/);
 });

@@ -1,16 +1,32 @@
-// The fields used by Average Monthly Slack.
+// The fields used by Average Monthly Slack. Paths are tried in order.
 const ynabContract = {
   isChecked: ['boolean', 'isChecked'],
   group: ['string', 'masterCategory.name'],
   type: ['MF, NEED, TBD, TB, DEBT or null', 'goalType'],
-  monthly: ['amount', 'goalTarget'],
-  amount: ['amount', 'goalTargetAmount'],
-  cadence: ['0, 1, 2 or 13', 'goalCadence'],
-  frequency: ['positive integer', 'goalCadenceFrequency'],
+  monthly: ['amount', 'goalTarget', 'monthlySubCategoryBudgetCalculation.goalTarget'],
+  amount: ['amount', 'goalTargetAmount', 'subCategory.goalTargetAmount'],
+  cadence: ['0, 1, 2 or 13', 'goalCadence', 'subCategory.goalCadence'],
+  frequency: ['positive integer', 'goalCadenceFrequency', 'subCategory.goalCadenceFrequency'],
   month: ['date', 'budgetMonth'],
-  start: ['date', 'goalStartedOnDate'],
-  end: ['date', 'goalTargetDate'],
+  start: [
+    'date',
+    'goalStartedOnDate',
+    'subCategory.goalStartedOnDate',
+    'goalCreatedOn',
+    'subCategory.goalCreatedOn',
+    'subCategory.__goalCreatedOn',
+  ],
+  end: ['date', 'goalTargetDate', 'subCategory.goalTargetDate'],
 };
+
+// Count calendar months inclusively, even for targets created mid-month.
+function monthIndex(value) {
+  const raw = value?.getUTCTime?.() ?? value?.toISOString?.() ?? value;
+  if (typeof raw === 'string' && !/^\d{4}-\d{2}-\d{2}(T|$)/.test(raw)) return NaN;
+  if (typeof raw !== 'string' && typeof raw !== 'number') return NaN;
+  const date = new Date(raw);
+  return date.getUTCFullYear() * 12 + date.getUTCMonth();
+}
 
 const checks = {
   boolean: (v) => typeof v === 'boolean',
@@ -19,33 +35,36 @@ const checks = {
   'positive integer': (v) => Number.isInteger(v) && v > 0,
   'MF, NEED, TBD, TB, DEBT or null': (v) => ['MF', 'NEED', 'TBD', 'TB', 'DEBT', null].includes(v),
   '0, 1, 2 or 13': (v) => [0, 1, 2, 13].includes(v),
-  date: (v) =>
-    typeof v === 'object' &&
-    typeof v.isBefore === 'function' &&
-    typeof v.isAfter === 'function' &&
-    typeof v.monthsApart === 'function',
+  date: Number.isFinite,
 };
 
 function validate(row, report) {
   const data = {};
   function read(key) {
-    const [expected, path] = ynabContract[key];
-    try {
-      const value = path.split('.').reduce((obj, field) => obj?.[field], row);
-      if (value == null && key !== 'type') {
-        report(path + ' missing (expected ' + expected + ')');
-      } else if (checks[expected](value)) {
-        data[key] = value;
-      } else {
-        const actual =
-          ['type', 'cadence', 'frequency'].includes(key) && typeof value !== 'object'
-            ? String(value)
-            : typeof value;
-        report(path + ' expected ' + expected + ', got ' + actual);
+    const [expected, ...paths] = ynabContract[key];
+    let value;
+    for (const path of paths) {
+      try {
+        value = path.split('.').reduce((obj, field) => obj?.[field], row);
+        if (value != null || key === 'type') {
+          const parsed = expected === 'date' ? monthIndex(value) : value;
+          if (checks[expected](parsed)) {
+            data[key] = parsed;
+            return;
+          }
+          const actual =
+            ['type', 'cadence', 'frequency'].includes(key) && typeof value !== 'object'
+              ? String(value)
+              : typeof value;
+          report(path + ' expected ' + expected + ', got ' + actual);
+          return;
+        }
+      } catch {
+        report(path + ' threw while reading ' + expected);
+        return;
       }
-    } catch {
-      report(path + ' threw while reading ' + expected);
     }
+    report(paths.join(' or ') + ' missing (expected ' + expected + ')');
   }
 
   read('isChecked');
@@ -62,30 +81,17 @@ function validate(row, report) {
     read('month');
     read('start');
     read('end');
-    const { month, start, end } = data;
-    if (month && start && end) {
-      try {
-        const before = month.isBefore(start);
-        const after = month.isAfter(end);
-        const duration = end.monthsApart(start) + 1;
-        if (typeof before !== 'boolean' || typeof after !== 'boolean') {
-          report('budgetMonth.isBefore / isAfter expected boolean results');
-        } else if (!Number.isInteger(duration) || duration < 1) {
-          report('goalTargetDate.monthsApart returned an invalid duration');
-        } else {
-          data.monthly = before || after ? 0 : data.amount / duration;
-        }
-      } catch {
-        report('Date comparison failed for budgetMonth, goalStartedOnDate and goalTargetDate');
-      }
-    }
+    if (data.end < data.start) report('goalTargetDate precedes the start month');
   }
   return data;
 }
 
 function monthlyGoal(data) {
-  const { type, monthly, amount, cadence, frequency } = data;
-  if (type === 'MF' || type === 'TBD' || cadence === 0) return monthly;
+  const { type, monthly, month, start, end, amount, cadence, frequency } = data;
+  if (type === 'MF') return monthly;
+  if (type === 'TBD' || cadence === 0) {
+    return month < start || month > end ? 0 : amount / (end - start + 1);
+  }
   if (type === 'NEED') {
     const perMonth = { 1: 1, 2: 52 / 12, 13: 1 / 12 };
     return (amount * perMonth[cadence]) / frequency;
