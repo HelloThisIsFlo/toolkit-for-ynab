@@ -114,11 +114,10 @@ export function reviewGoals(elements, lookup) {
     try {
       const row = lookup(id);
       if (!row) return report('getBudgetMonthDisplaySubCategory returned no category', label);
-      rows.push(
-        validate(row, (message) =>
-          report(message, typeof row.displayName === 'string' ? row.displayName : label),
-        ),
-      );
+      const name = row.displayName || row.subCategory?.name;
+      const title = typeof name === 'string' ? name : label;
+      const data = validate(row, (message) => report(message, title));
+      rows.push({ ...data, id, name: title });
     } catch {
       report('getBudgetMonthDisplaySubCategory failed', label);
     }
@@ -126,10 +125,20 @@ export function reviewGoals(elements, lookup) {
   if (errors.size) return { errors };
   const selected = rows.filter((row) => row.isChecked);
   const active = selected.length ? selected : rows;
+  // Keep unrounded contributions as the single source for both totals and drill-downs.
+  const items = { goals: [], buffers: [] };
+  for (const row of active) {
+    const buffer = row.type === 'TB';
+    const value = buffer ? row.amount : monthlyGoal(row);
+    if (value !== 0) items[buffer ? 'buffers' : 'goals'].push({ ...row, value });
+  }
+  const total = (entries) => entries.reduce((sum, entry) => sum + entry.value, 0);
   return {
     errors,
-    goals: active.reduce((sum, row) => sum + monthlyGoal(row), 0),
-    buffers: active.reduce((sum, row) => sum + (row.type === 'TB' ? row.amount : 0), 0),
+    items,
+    selectedCount: selected.length,
+    goals: total(items.goals),
+    buffers: total(items.buffers),
     debt: active.filter((row) => row.type === 'DEBT').length,
   };
 }

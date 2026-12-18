@@ -10,6 +10,7 @@ import { FormattedCurrency } from './FormattedCurrency';
 import { getBudgetMonthDisplaySubCategory } from '../utils';
 
 import { validAmount } from 'toolkit/core/common/slack-income';
+import { GoalDetails } from './GoalDetails';
 import { IncomeRow } from './IncomeRow';
 
 const BreakdownItem = ({ label, children, className = '' }) => {
@@ -60,10 +61,8 @@ export class DisplayAverageMonthlyGoals extends Feature {
     }
 
     const elements = document.querySelectorAll('.budget-table-row.is-sub-category');
-    const { errors, goals, buffers, debt } = reviewGoals(
-      elements,
-      getBudgetMonthDisplaySubCategory,
-    );
+    const review = reviewGoals(elements, getBudgetMonthDisplaySubCategory);
+    const { errors, debt } = review;
     try {
       if (!formatCurrency(0)) throw new Error();
     } catch {
@@ -104,10 +103,11 @@ export class DisplayAverageMonthlyGoals extends Feature {
       );
       return;
     }
-    this.root.render(this.createInspectorElement(goals, buffers, this.override ?? saved));
+    this.root.render(this.createInspectorElement(review, this.override ?? saved));
   }
 
-  createInspectorElement(averageMonthlyGoals, totalBuffers, totalIncome) {
+  createInspectorElement(review, totalIncome) {
+    const { goals: averageMonthlyGoals, buffers: totalBuffers } = review;
     const normalSlack = totalIncome - averageMonthlyGoals;
     const slackAfterRefill = normalSlack - totalBuffers;
     return (
@@ -125,12 +125,7 @@ export class DisplayAverageMonthlyGoals extends Feature {
               this.addAverageMonthlyGoals();
             }}
           />
-          <BreakdownItem label="Average Monthly Goals" className="colorize-currency">
-            <FormattedCurrency amount={-averageMonthlyGoals} />
-          </BreakdownItem>
-          <BreakdownItem label="Total Buffers" className="colorize-currency">
-            <FormattedCurrency amount={-totalBuffers} />
-          </BreakdownItem>
+          <GoalDetails review={review} />
           <BreakdownItem
             label="Average Monthly Slack"
             className="colorize-currency tk-slack-result"

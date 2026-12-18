@@ -81,3 +81,31 @@ test('keeps diagnostics when the start date is invalid', () => {
   expect(result.goals).toBeUndefined();
   expect([...result.errors.keys()].join(' ')).toMatch(/goalCreatedOn/);
 });
+
+test('drill-down reconciles monthly contributions and keeps buffers separate', () => {
+  const result = review(
+    once,
+    {
+      displayName: 'Weekly',
+      goalType: 'NEED',
+      goalCadence: 2,
+      goalCadenceFrequency: 1,
+      goalTargetAmount: 100,
+      masterCategory: { name: 'Food' },
+    },
+    { goalType: 'TB', goalTargetAmount: 300 },
+    { goalType: 'DEBT' },
+    { ...once, budgetMonth: '2027-05-01' },
+    { ...once, masterCategory: { name: '🔽' } },
+  );
+  expect(result.items.goals).toHaveLength(2);
+  expect(result.items.goals[1]).toMatchObject({ name: 'Weekly', group: 'Food' });
+  expect(result.items.goals[1].value + 200).toBe(result.goals);
+  expect(result.items.buffers).toHaveLength(1);
+  expect(result.items.buffers[0].value).toBe(result.buffers);
+});
+test('breakdown follows checked categories even when they have no contribution', () => {
+  const result = review(once, { goalType: null, isChecked: true });
+  expect(result.selectedCount).toBe(1);
+  expect(result.items).toEqual({ goals: [], buffers: [] });
+});
