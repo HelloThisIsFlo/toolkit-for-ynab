@@ -1,21 +1,21 @@
 .tk-average-monthly-goals .colorize-currency .currency.positive {
-  color: var(--budget_balance_positive_background);
+  color: var(--labelPositive);
 }
 
 .tk-average-monthly-goals .colorize-currency .currency.negative {
-  color: var(--budget_balance_negative_background);
+  color: var(--labelNegative);
 }
 
 .tk-average-monthly-goals .total-income.warning .currency {
-  color: var(--budget_balance_warning_background);
+  color: var(--statusWarning);
 }
 
 .tk-average-monthly-goals .goal-remaining-balance.positive .currency {
-  color: var(--budget_balance_positive_background);
+  color: var(--labelPositive);
 }
 
 .tk-average-monthly-goals .goal-remaining-balance.negative .currency {
-  color: var(--budget_balance_negative_background);
+  color: var(--labelNegative);
 }
 
 .tk-average-monthly-goals .extra-bottom-space {
