@@ -90,26 +90,32 @@ export class DisplayAverageMonthlyGoals extends Feature {
   }
 
   createInspectorElement(averageMonthlyGoals, totalBuffers, totalIncome) {
-    const slack = totalIncome - averageMonthlyGoals - totalBuffers;
+    const normalSlack = totalIncome - averageMonthlyGoals;
+    const slackAfterRefill = normalSlack - totalBuffers;
     return (
       <InspectorCard
         title="Average Monthly Slack"
-        mainAmount={slack}
+        mainAmount={normalSlack}
         className="average-monthly-goals-card"
       >
-        <div className="ynab-breakdown">
+        <div className="tk-slack-breakdown">
           <BreakdownItem label="Total Income" className="colorize-currency">
             <FormattedCurrency amount={totalIncome} />
           </BreakdownItem>
           <BreakdownItem label="Average Monthly Goals" className="colorize-currency">
             <FormattedCurrency amount={-averageMonthlyGoals} />
           </BreakdownItem>
-          <BreakdownItem label="Total Buffers" className="extra-bottom-space colorize-currency">
+          <BreakdownItem label="Total Buffers" className="colorize-currency">
             <FormattedCurrency amount={-totalBuffers} />
           </BreakdownItem>
-
-          <BreakdownItem label="Average Monthly Slack" className="colorize-currency">
-            <FormattedCurrency amount={slack} />
+          <BreakdownItem
+            label="Average Monthly Slack"
+            className="colorize-currency tk-slack-result"
+          >
+            <FormattedCurrency amount={normalSlack} />
+          </BreakdownItem>
+          <BreakdownItem label="If refilling all buffers" className="colorize-currency">
+            <FormattedCurrency amount={slackAfterRefill} />
           </BreakdownItem>
         </div>
       </InspectorCard>

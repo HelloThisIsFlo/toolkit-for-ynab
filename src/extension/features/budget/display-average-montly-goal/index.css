@@ -18,8 +18,26 @@
   color: var(--labelNegative);
 }
 
-.tk-average-monthly-goals .extra-bottom-space {
-  margin-bottom: 1rem;
+.tk-average-monthly-goals .tk-slack-breakdown {
+  display: grid;
+  row-gap: 0.3rem;
+}
+
+.tk-average-monthly-goals .tk-slack-breakdown > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 0.5rem;
+}
+
+.tk-average-monthly-goals .tk-slack-breakdown .currency {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.tk-average-monthly-goals .tk-slack-result {
+  margin-top: 0.7rem;
+  font-weight: 600;
 }
 
 .tk-average-monthly-goals .tk-goal-diagnostics {
