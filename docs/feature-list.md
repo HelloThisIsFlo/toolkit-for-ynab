@@ -167,6 +167,9 @@ Adds "Overspending" to the budget inspector, which displays the total overspendi
 ## Show Upcoming Transaction Total
 Add the total of upcoming transactions alongside activity for each category.
 
+## Show Upcoming Transaction Total: Color
+Select a custom color for the upcoming transaction totals.
+
 ## Striped Budget Rows
 Shows a light gray background on alternating category rows.
 
@@ -216,6 +219,9 @@ Automatically mark transaction as cleared when you enter it manually.
 
 ## Bottom Notification Bar
 Move the notification bar to the bottom as an overlay preventing transactions from "jumping around."
+
+## Bulk Edit Dates
+Add an option to the "Edit Transaction(s)" menu to "Edit Date(s)" for all selected transactions.
 
 ## Bulk Edit Memos
 Add an option to the "Edit Transaction(s)" menu to "Edit Memo(s)" for all selected transactions. Allows adding a prefix or a suffix to selected memos.

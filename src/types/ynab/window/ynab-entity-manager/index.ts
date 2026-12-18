@@ -5,9 +5,12 @@ import type { YNABTransactionCollection } from '../../data/transaction-collectio
 
 export interface YNABEntityManager {
   getAccountById(entityId: string): YNABAccount;
+  getAllMonthlyBudgets(): { entityId: string }[];
+  getMonthlyBudgetCalculationByMonthlyBudgetId(monthlyBudgetId: string): any;
   getTransactionById(transactionId: string): YNABTransaction;
   getSubTransactionsBySubCategoryId(subCategoryId: string): YNABTransaction[];
   getTransactionsBySubCategoryId(subCategoryId: string): YNABTransaction[];
   transactionsCollection: YNABTransactionCollection;
   payeesCollection: YNABPayeeCollection;
+  performAsSingleChangeSet(changeSetFunction: () => void): void;
 }
