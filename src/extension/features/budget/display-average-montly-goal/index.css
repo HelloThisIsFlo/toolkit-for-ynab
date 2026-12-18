@@ -1,8 +1,27 @@
-.tk-average-monthly-goals .colorize-currency .currency.positive {
+.budget-inspector-content > .tk-average-monthly-goals {
+  order: -1;
+}
+
+.tk-average-monthly-goals > .average-monthly-goals-card {
+  --slack-accent: var(--actionPrimary, #7188df);
+  --slack-wash: color-mix(in srgb, var(--slack-accent) 6%, transparent);
+  background-image: linear-gradient(var(--slack-wash), var(--slack-wash));
+}
+.tk-average-monthly-goals .card-roll-up h2 > .currency {
+  background-color: color-mix(in srgb, currentColor 13%, transparent);
+  border-radius: 0.45rem;
+  padding: 0.16em 0.45em;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tk-average-monthly-goals .colorize-currency .currency.positive,
+.tk-average-monthly-goals .card-roll-up h2 > .currency.positive {
   color: var(--labelPositive);
 }
 
-.tk-average-monthly-goals .colorize-currency .currency.negative {
+.tk-average-monthly-goals .colorize-currency .currency.negative,
+.tk-average-monthly-goals .card-roll-up h2 > .currency.negative {
   color: var(--labelNegative);
 }
 

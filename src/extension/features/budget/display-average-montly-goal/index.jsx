@@ -52,8 +52,9 @@ export class DisplayAverageMonthlyGoals extends Feature {
       this.destroy();
       this.host = document.createElement('div');
       this.host.className = this.containerClass;
-      const card = inspector.querySelector('.card');
-      if (card) card.after(this.host);
+      // Keep YNAB's first card as the anchor for other Toolkit features where CSS can order cards.
+      const layout = window.getComputedStyle(inspector).display;
+      if (layout.includes('flex') || layout.includes('grid')) inspector.append(this.host);
       else inspector.prepend(this.host);
       this.root = createRoot(this.host);
     }
